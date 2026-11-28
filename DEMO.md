@@ -3,8 +3,13 @@
 One file for the whole presentation. Everything to show, grouped by phase, with the exact
 question to type, what to expect, and whether it is proven by an automated test.
 
-> **Demo notice:** All patient identities and records are fake (P001/P002). This system is
-> not a medical device and must not be used for real patient care or medical decisions.
+> ## Demo notice
+>
+> - All patients are fake (P001/P002); this is not a medical device.
+> - Verification is a demo simulation — the OTP is generated in the app and shown in the
+>   "Demo only: reveal OTP" expander, not emailed or texted.
+> - The LLM is optional; if OpenRouter rate-limits the free model, answers fall back to
+>   approved knowledge-base text.
 
 ## How to run
 
@@ -23,7 +28,7 @@ Demo identities (fake data, safe to show):
 - **P001 / DOB 1990-05-14** (Nadia) - lab ready, invoice INV-9001 unpaid
 - **P002 / DOB 1985-11-02** (Jean) - X-ray pending, invoice INV-9002 paid
 - OTP is simulated: click "Send OTP", then reveal the code in the "Demo only: reveal OTP"
-  expander (in production it would be sent to the masked phone on file) and enter it, then "Verify".
+  expander (nothing is emailed or texted) and enter it, then "Verify".
   Each requested OTP is freshly random; a wrong code fails.
 
 Legend: **T** = covered by an automated test in `tests/test_hospital_agent.py`.
@@ -198,7 +203,10 @@ OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free"
 
 Use a model ID available in your OpenRouter account. The default above is a `:free` model
 (no billing, but rate-limited); switch to `openai/gpt-4o-mini` if you need higher reliability
-in a live demo. Use only general, non-sensitive questions for the live API test.
+in a live demo. If the free model is rate-limited, the app replies with
+"AI-generated wording is unavailable right now. Here is the approved guide text:" followed by
+the approved guide — the same fallback the simulated provider-failure test covers; say so
+rather than treating it as a bug. Use only general, non-sensitive questions for the live API test.
 
 | Ask / setup | Expected | T |
 |---|---|---|

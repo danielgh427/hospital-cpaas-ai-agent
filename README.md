@@ -2,9 +2,13 @@
 
 **Live demo:** https://hospital-cpaas-ai-agent-hc6ye74arondumjzbcgog7.streamlit.app
 
-> **Demo notice:** This is a demonstration system that uses only fake sample
-> patients (P001/P002). It is not a medical device and must not be used for real
-> patient care or medical decisions.
+> ## Demo notice
+>
+> - All patients are fake (P001/P002); this is not a medical device.
+> - Verification is a demo simulation — the OTP is generated in the app and shown in the
+>   "Demo only: reveal OTP" expander, not emailed or texted.
+> - The LLM is optional; if OpenRouter rate-limits the free model, answers fall back to
+>   approved knowledge-base text.
 
 Full Python implementation of the **Hospital CPaaS AI Agent** case study across all four phases:
 
@@ -30,6 +34,10 @@ python app.py                       # scripted CLI demo
 streamlit run streamlit_app.py      # interactive UI
 ```
 
+To verify a demo patient in the UI: enter Patient ID `P001`, date of birth `1990-05-14`,
+click **Send OTP**, copy the code from the "Demo only: reveal OTP" expander, then
+click **Verify**. No email or SMS is sent.
+
 In the interactive UI you can upload `.txt`, `.md`, `.json`, or `.pdf` guides to
 the knowledge base. PDF guides require `pypdf`, which is included in
 `requirements.txt`.
@@ -40,7 +48,8 @@ The Streamlit app can use OpenRouter to rephrase answers only when an approved p
 Knowledge Base document matches the question. Without a key, it continues to
 return the approved document text. Emergencies, medical advice, patient-specific
 lookups, and questions containing detected personal information are not sent to
-the LLM. If generation fails, the app reports that and shows the source text.
+the LLM. If generation fails or the free model is rate-limited by the provider,
+the app says so and shows the approved source text instead.
 
 Install the app dependencies with `pip install -r requirements.txt`, then set
 `OPENROUTER_API_KEY` as an environment variable or in `.streamlit/secrets.toml`:
