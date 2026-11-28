@@ -331,6 +331,22 @@ class TestHospitalCPaaSAgent(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.agent.identity.send_otp(session, "P999")
 
+    def test_otp_is_random_and_wrong_code_rejected(self) -> None:
+        session = SessionState(session_id="t-otp", channel=Channel.WHATSAPP)
+        otp = self.agent.identity.send_otp(session, "P001")
+        self.assertRegex(otp, r"^\d{6}$")
+        self.assertNotEqual(otp, "482910")
+        wrong = "000000" if otp != "000000" else "111111"
+        self.assertFalse(self.agent.identity.verify_otp_and_dob(session, otp=wrong, dob="1990-05-14"))
+        self.assertFalse(session.verified)
+
+    def test_otp_steps_mask_phone_number(self) -> None:
+        session = SessionState(session_id="t-mask", channel=Channel.WHATSAPP)
+        self.agent.identity.send_otp(session, "P001")
+        steps = " ".join(session.steps_taken)
+        self.assertNotIn("+96170123456", steps)
+        self.assertIn("56", steps)
+
     def test_after_hours_unknown_creates_callback(self) -> None:
         session = SessionState(session_id="t-after", channel=Channel.WHATSAPP)
         resp = self.agent.handle_message(session, "Can I park my helicopter on the roof?", current_hour=22)

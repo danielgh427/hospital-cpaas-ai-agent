@@ -17,6 +17,7 @@ from hospital_cpaas_agent import (
 from hospital_cpaas_agent.llm import OpenRouterKnowledgeBaseResponder
 
 from hospital_cpaas_agent.guardrails import STOPWORDS
+from hospital_cpaas_agent.systems import _mask_phone
 
 
 def _setting(name: str, default: str = "") -> str:
@@ -73,16 +74,30 @@ with st.sidebar:
     st.subheader("Patient Verification")
     patient_id = st.text_input("Patient ID", value="P001")
     dob = st.text_input("Date of Birth (YYYY-MM-DD)", value="1990-05-14")
-    if st.button("Send OTP & Verify"):
+    if st.button("Send OTP"):
         try:
             otp = agent.identity.send_otp(chat_session, patient_id)
-            ok = agent.identity.verify_otp_and_dob(chat_session, otp=otp, dob=dob)
-            if ok:
-                st.success(f"Verified! (OTP: {otp})")
-            else:
-                st.error("Verification failed. Check Patient ID and DOB.")
+            st.session_state.pending_otp = otp
+            st.info("OTP sent to the phone number on file.")
         except ValueError as exc:
             st.error(str(exc))
+
+    otp_input = st.text_input("Enter OTP", value="", max_chars=6, type="password")
+    if st.button("Verify"):
+        pending = st.session_state.get("pending_otp")
+        ok = pending is not None and agent.identity.verify_otp_and_dob(
+            chat_session, otp=otp_input, dob=dob
+        )
+        if ok:
+            st.success("Identity verified.")
+            st.session_state.pending_otp = None
+        else:
+            st.error("Verification failed. Request a new OTP and check the code and DOB.")
+    if chat_session.phone_on_file:
+        st.caption(f"OTP delivered to: `{_mask_phone(chat_session.phone_on_file)}`")
+    if st.session_state.get("pending_otp"):
+        with st.expander("Demo only: reveal OTP"):
+            st.code(st.session_state["pending_otp"])
     st.caption(f"Verified: **{chat_session.verified}**")
 
     st.divider()

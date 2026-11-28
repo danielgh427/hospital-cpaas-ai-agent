@@ -15,14 +15,16 @@ python app.py
 # live UI with drag-and-drop uploads + chat
 streamlit run streamlit_app.py
 
-# automated proof (23 tests, all pass; OpenRouter calls are mocked)
+# automated proof (25 tests, all pass; OpenRouter calls are mocked)
 python -m unittest discover -s tests -v
 ```
 
 Demo identities (fake data, safe to show):
 - **P001 / DOB 1990-05-14** (Nadia) - lab ready, invoice INV-9001 unpaid
 - **P002 / DOB 1985-11-02** (Jean) - X-ray pending, invoice INV-9002 paid
-- OTP is simulated; the UI shows it in the green box after "Send OTP & Verify".
+- OTP is simulated: click "Send OTP", then reveal the code in the "Demo only: reveal OTP"
+  expander (in production it would be sent to the masked phone on file) and enter it, then "Verify".
+  Each requested OTP is freshly random; a wrong code fails.
 
 Legend: **T** = covered by an automated test in `tests/test_hospital_agent.py`.
 
@@ -224,13 +226,14 @@ not classified as an emergency by the current rules. If symptom messages should 
 6. Out-of-scope: "What is the weather today?" -> "I don't know" + handoff (shows guardrail).
 7. Uploads: upload cafeteria + parking, ask "Where can I park my car?".
 8. Optional LLM: ask "What are visiting hours?" with OpenRouter configured; show the source.
-9. Finish: run `python -m unittest discover -s tests -v` -> 23 tests OK (privacy + safety proof).
+9. Finish: run `python -m unittest discover -s tests -v` -> 25 tests OK (privacy + safety proof).
 
-## Automated test coverage map (23 tests)
+## Automated test coverage map (25 tests)
 
 Phase 1: medical advice blocked, unverified lab blocked.
 Phase 2: prep whole-section, expired excluded, private doc rejected, upload search.
-Phase 3: PII redaction, history PII, cross-patient isolation, PermissionError, unknown patient.
+Phase 3: PII redaction, history PII, cross-patient isolation, PermissionError, unknown patient,
+random OTP with wrong-code rejection, masked phone in audit steps.
 Phase 4: emergency EN/FR/AR, after-hours callback.
 Appointments: booking confirm, cancel, list.
 Extra: greeting, off-topic refusal.

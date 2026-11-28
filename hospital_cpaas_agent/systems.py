@@ -1,5 +1,6 @@
 """Phase 1 & 3: Simple hospital system connectors with limited access & identity checks."""
 
+import secrets
 from typing import Dict, List, Optional
 
 from .models import SessionState
@@ -7,6 +8,16 @@ from .models import SessionState
 
 class PermissionError(Exception):
     """Raised when an unverified session attempts to access private patient data."""
+
+
+def _mask_phone(phone: str) -> str:
+    """Mask all but the last two digits so the delivery target can be shown safely."""
+    digits = [i for i, ch in enumerate(phone) if ch.isdigit()]
+    if len(digits) < 4:
+        return "***"
+    for i in digits[:-2]:
+        phone = phone[:i] + "*" + phone[i + 1:]
+    return phone
 
 
 class IdentityVerifySystem:
@@ -22,11 +33,13 @@ class IdentityVerifySystem:
         patient = self._patients.get(patient_id)
         if not patient:
             raise ValueError("Patient ID not found.")
-        otp = "482910"  # Simulated OTP sent to phone on file
+        otp = f"{secrets.randbelow(900000) + 100000}"  # Sent to the phone on file
         session.patient_id = patient_id
         session.phone_on_file = patient["phone"]
         session.pending_otp = otp
-        session.steps_taken.append(f"OTP sent to phone on file for {patient_id}")
+        session.steps_taken.append(
+            f"OTP sent to phone on file for {patient_id} ({_mask_phone(patient['phone'])})"
+        )
         return otp
 
     def verify_otp_and_dob(self, session: SessionState, otp: str, dob: str) -> bool:
