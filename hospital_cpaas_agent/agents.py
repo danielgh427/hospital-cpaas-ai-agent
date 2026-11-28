@@ -29,13 +29,15 @@ _PRIVATE_OR_HEALTH_QUERY = re.compile(
     r"\b(?:patient|health|medical|medicine|medication|symptom|diagnos\w*|"
     r"treat\w*|pain|fever|pregnan\w*|allerg\w*|disease|diabetes|cancer|"
     r"surgery|prescription|blood test|lab|test result|appointment|invoice|"
+    r"test|tests|scan|x-?ray|result|prepare|preparation|before|fasting|fast|"
     r"bill|santé|médical|médicament|symptôme|diagnostic|douleur|fièvre|"
-    r"grossesse|allergie|maladie|ordonnance|résultat|rendez-vous)\b|"
+    r"grossesse|allergie|maladie|ordonnance|résultat|rendez-vous|"
+    r"jeûn\w*|prise de sang|examen|à jeun)\b|"
     r"\b(?:my|mine|our|mon|ma|mes|nos|moi)\s+(?:visiting hours?|"
     r"appointment\w*|invoice|bill|lab|blood test|test results?|medical "
     r"history|medication|prescription|résultat|rendez-vous)\b|"
     r"(?:\b(?:p|patient)[-_ ]?\d{3,}\b|أنا|عندي|لي|حسابي|"
-    r"مريضي|نتيجتي|صحتي|ألم|حمى|دواء|مرض)",
+    r"مريضي|نتيجتي|صحتي|ألم|حمى|دواء|مرض|اختبار|تحليل|صيام|أصوم)",
     re.IGNORECASE,
 )
 
@@ -249,9 +251,12 @@ class SortingAgent:
         return self._respond(session, msg, Intent.UNKNOWN, handoff=handoff)
 
     def _can_use_llm(self, user_message: str) -> bool:
+        """Gate for external LLM use: only general, non-sensitive public questions pass."""
         return (
             self.llm_responder is not None
             and redact_pii(user_message) == user_message
+            and not is_emergency(user_message)
+            and not is_medical_advice_request(user_message)
             and _PRIVATE_OR_HEALTH_QUERY.search(user_message) is None
         )
 

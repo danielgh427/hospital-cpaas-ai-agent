@@ -244,7 +244,33 @@ class TestHospitalCPaaSAgent(unittest.TestCase):
 
         self.assertEqual(responder.calls, [])
 
-    def test_llm_provider_failure_is_reported_with_approved_kb_fallback(self) -> None:
+    def test_llm_is_skipped_for_prep_and_test_questions(self) -> None:
+        responder = FakeKBResponder()
+        agent = SortingAgent(llm_responder=responder)
+        session = SessionState(session_id="t-llm-prep", channel=Channel.WHATSAPP)
+
+        response = agent.handle_message(session, "Can I eat before the test?", current_hour=10)
+
+        self.assertEqual(responder.calls, [])
+        self.assertIn("8 hours", response.text.lower())
+        self.assertEqual(response.sources, ["Blood Test Preparation Guide"])
+
+    def test_llm_gate_rejects_emergency_and_advice_phrasings(self) -> None:
+        responder = FakeKBResponder()
+        agent = SortingAgent(llm_responder=responder)
+        session = SessionState(session_id="t-llm-gate", channel=Channel.WHATSAPP)
+
+        for question in (
+            "What are your visiting hours when someone has chest pain?",
+            "Is the parking safe for a patient with a fever?",
+            "Est-ce que je peux jeûner avant mon examen ?",
+            "هل يجب أن أصوم قبل التحليل؟",
+        ):
+            agent.handle_message(session, question, current_hour=10)
+
+        self.assertEqual(responder.calls, [])
+
+
         responder = FakeKBResponder(error=LLMProviderError("provider unavailable"))
         agent = SortingAgent(llm_responder=responder)
         session = SessionState(session_id="t-llm-error", channel=Channel.WHATSAPP)
