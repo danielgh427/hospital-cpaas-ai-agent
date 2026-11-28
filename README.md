@@ -1,5 +1,7 @@
 # Hospital CPaaS AI Agent
 
+**Live demo:** https://hospital-cpaas-ai-agent-hc6ye74arondumjzbcgog7.streamlit.app
+
 Full Python implementation of the **Hospital CPaaS AI Agent** case study across all four phases:
 
 1. **Phase 1 · Building** (`hospital_cpaas_agent/systems.py`, `hospital_cpaas_agent/guardrails.py`):
@@ -18,9 +20,15 @@ Full Python implementation of the **Hospital CPaaS AI Agent** case study across 
 ## Quick Start
 
 ```powershell
-python app.py
+pip install -r requirements.txt
 python -m unittest discover -s tests -v
+python app.py                       # scripted CLI demo
+streamlit run streamlit_app.py      # interactive UI
 ```
+
+In the interactive UI you can upload `.txt`, `.md`, `.json`, or `.pdf` guides to
+the knowledge base. PDF guides require `pypdf`, which is included in
+`requirements.txt`.
 
 ## Optional LLM answers in Streamlit
 
