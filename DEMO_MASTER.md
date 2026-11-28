@@ -15,7 +15,7 @@ python app.py
 # live UI with drag-and-drop uploads + chat
 streamlit run streamlit_app.py
 
-# automated proof (26 tests, all pass; OpenRouter calls are mocked)
+# automated proof (25 tests, all pass; OpenRouter calls are mocked)
 python -m unittest discover -s tests -v
 ```
 
@@ -209,8 +209,6 @@ Use only general, non-sensitive questions for the live API test.
 | "Is my blood test ready?" | Existing verification flow; no LLM call | T |
 | "What time is it?" | No matching KB guide; unknown-question handoff, no LLM answer | |
 | Simulated provider failure (automated test) | Failure is reported and approved guide text is shown | T |
-| "Can I eat before the test?" (key configured) | Prep/test wording is blocked from the LLM; approved guide text is returned | T |
-| "What are visiting hours when someone has chest pain?" | Emergency path, never sent to the LLM | T |
 | "عندي ألم" | Not sent to LLM; currently becomes an unknown-question `front_desk` handoff | |
 
 `T` for LLM rows means the behavior is tested with a fake responder or mocked OpenRouter
@@ -228,9 +226,9 @@ not classified as an emergency by the current rules. If symptom messages should 
 6. Out-of-scope: "What is the weather today?" -> "I don't know" + handoff (shows guardrail).
 7. Uploads: upload cafeteria + parking, ask "Where can I park my car?".
 8. Optional LLM: ask "What are visiting hours?" with OpenRouter configured; show the source.
-9. Finish: run `python -m unittest discover -s tests -v` -> 26 tests OK (privacy + safety proof).
+9. Finish: run `python -m unittest discover -s tests -v` -> 25 tests OK (privacy + safety proof).
 
-## Automated test coverage map (26 tests)
+## Automated test coverage map (25 tests)
 
 Phase 1: medical advice blocked, unverified lab blocked.
 Phase 2: prep whole-section, expired excluded, private doc rejected, upload search.
