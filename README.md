@@ -47,11 +47,14 @@ Install the app dependencies with `pip install -r requirements.txt`, then set
 
 ```toml
 OPENROUTER_API_KEY = "your-openrouter-key"
-OPENROUTER_MODEL = "openai/gpt-4o-mini"
+OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free"
 ```
 
 Use a model ID available in your OpenRouter account; the example above is a
-default and can be changed with `OPENROUTER_MODEL`.
+zero-cost `:free` default and can be changed with `OPENROUTER_MODEL`. Free models
+are rate-limited, so swap in a paid model such as `openai/gpt-4o-mini` for a
+production demo; the app falls back to approved guide text when the provider
+fails.
 
 Never commit a real API key. Only use an external LLM with hospital information
 after confirming that your provider and deployment meet your organization's

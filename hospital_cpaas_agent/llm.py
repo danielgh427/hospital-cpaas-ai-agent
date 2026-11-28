@@ -15,7 +15,7 @@ class KnowledgeBaseResponder(Protocol):
 class OpenRouterKnowledgeBaseResponder:
     """OpenRouter-backed rewriter for public knowledge-base answers."""
 
-    def __init__(self, api_key: str, model: str = "openai/gpt-4o-mini") -> None:
+    def __init__(self, api_key: str, model: str = "nvidia/nemotron-3.5-lightning:free") -> None:
         try:
             from openai import APIError, OpenAI
         except ImportError as exc:
@@ -39,6 +39,7 @@ class OpenRouterKnowledgeBaseResponder:
                 model=self._model,
                 temperature=0,
                 max_tokens=300,
+                extra_body={"reasoning": {"enabled": False}},
                 messages=[
                     {
                         "role": "system",

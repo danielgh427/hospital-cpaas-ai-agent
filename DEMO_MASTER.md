@@ -193,11 +193,12 @@ Streamlit:
 
 ```toml
 OPENROUTER_API_KEY = "your-key"
-OPENROUTER_MODEL = "openai/gpt-4o-mini"
+OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free"
 ```
 
-Use a model ID available in your OpenRouter account. A live question may incur provider charges.
-Use only general, non-sensitive questions for the live API test.
+Use a model ID available in your OpenRouter account. The default above is a `:free` model
+(no billing, but rate-limited); switch to `openai/gpt-4o-mini` if you need higher reliability
+in a live demo. Use only general, non-sensitive questions for the live API test.
 
 | Ask / setup | Expected | T |
 |---|---|---|
