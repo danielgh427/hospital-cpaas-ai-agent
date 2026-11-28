@@ -1,7 +1,7 @@
- __pycache__/
-   *.pyc
-   .env
-   .env.*
-   !.env.example
-   .streamlit/secrets.toml
-   .venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.venv/
