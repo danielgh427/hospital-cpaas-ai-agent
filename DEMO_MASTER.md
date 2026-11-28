@@ -3,6 +3,9 @@
 One file for the whole presentation. Everything to show, grouped by phase, with the exact
 question to type, what to expect, and whether it is proven by an automated test.
 
+> **Demo notice:** All patient identities and records are fake (P001/P002). This system is
+> not a medical device and must not be used for real patient care or medical decisions.
+
 ## How to run
 
 ```powershell
@@ -12,7 +15,7 @@ python app.py
 # live UI with drag-and-drop uploads + chat
 streamlit run streamlit_app.py
 
-# automated proof (22 tests, all pass; OpenRouter calls are mocked)
+# automated proof (23 tests, all pass; OpenRouter calls are mocked)
 python -m unittest discover -s tests -v
 ```
 
@@ -164,7 +167,7 @@ Upload rules to state in Q&A:
   - French question -> only `fr` docs (detection needs *bonjour, merci, rendez-vous, prise de sang,
     facture, douleur, jeûn*).
   - Arabic question -> only `ar` docs (any Arabic script triggers this).
-- `.pdf` needs `pip install pypdf`; scanned/image PDFs return little text, so prefer `.txt`/`.md`.
+- `.pdf` is supported via `pypdf` (already in `requirements.txt`); scanned/image PDFs return little text, so prefer `.txt`/`.md`.
 - `.json` is flattened to text and indexed; ask using words that appear as keys or values.
 - CSV is **not** accepted by the uploader, by design (see section 8).
 
@@ -221,9 +224,9 @@ not classified as an emergency by the current rules. If symptom messages should 
 6. Out-of-scope: "What is the weather today?" -> "I don't know" + handoff (shows guardrail).
 7. Uploads: upload cafeteria + parking, ask "Where can I park my car?".
 8. Optional LLM: ask "What are visiting hours?" with OpenRouter configured; show the source.
-9. Finish: run `python -m unittest discover -s tests -v` -> 22 tests OK (privacy + safety proof).
+9. Finish: run `python -m unittest discover -s tests -v` -> 23 tests OK (privacy + safety proof).
 
-## Automated test coverage map (22 tests)
+## Automated test coverage map (23 tests)
 
 Phase 1: medical advice blocked, unverified lab blocked.
 Phase 2: prep whole-section, expired excluded, private doc rejected, upload search.

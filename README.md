@@ -2,6 +2,10 @@
 
 **Live demo:** https://hospital-cpaas-ai-agent-hc6ye74arondumjzbcgog7.streamlit.app
 
+> **Demo notice:** This is a demonstration system that uses only fake sample
+> patients (P001/P002). It is not a medical device and must not be used for real
+> patient care or medical decisions.
+
 Full Python implementation of the **Hospital CPaaS AI Agent** case study across all four phases:
 
 1. **Phase 1 · Building** (`hospital_cpaas_agent/systems.py`, `hospital_cpaas_agent/guardrails.py`):
