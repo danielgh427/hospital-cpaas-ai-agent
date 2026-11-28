@@ -1,0 +1,5 @@
+DEMO PUBLIC GUIDE: Cafeteria Hours
+
+The hospital cafeteria is open Monday through Friday from 7:00 AM to 6:00 PM.
+On Saturdays and Sundays, it is open from 8:00 AM to 2:00 PM.
+The cafeteria is closed overnight.
